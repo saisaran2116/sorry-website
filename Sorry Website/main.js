@@ -1,89 +1,71 @@
-
-const container = document.querySelector(".container");
 const question = document.querySelector(".question");
 const gif = document.querySelector(".gif");
 const yesBtn = document.querySelector(".yes-btn");
 const noBtn = document.querySelector(".no-btn");
-const btnGrp = document.querySelector(".btn-group");
 
 yesBtn.addEventListener("click", () => {
-  question.innerHTML = "I'm SORRY";
-  gif.src = "images/sorry.png";
-  gif.style.height = "300px"; 
-gif.style.width = "400px"; 
-  noBtn.innerHTML = "No";
-  yesBtn.innerHTML = "Accha thik hai";
+  if (yesBtn.textContent === "Enti?") {
+    question.textContent = "Nannu kshaminchu";
+    gif.src = "images/sadlife.gif";
+    gif.alt = "Edustunna kukkapilla";
+    gif.style.objectFit = "contain";
+    gif.style.height = "300px";
+    gif.style.width = "400px";
+    yesBtn.textContent = "Kshaminchaa";
+    return;
+  }
 
-  yesBtn.addEventListener("click", () => {
-    question.innerHTML = "Hehehe!! I knew It";
-    gif.src = "images/love.gif";
-    yesBtn.style.display = "none";
-    noBtn.style.display = "none";
-  })
-
-  noBtn.addEventListener("click", () => {
-    question.innerHTML = "Soch lo acche se!";
-    gif.src = "images/download.gif";
-    yesBtn.innerHTML = "Accha thik hai";
-    noBtn.innerHTML = "Nahi Sochna";
-
-    yesBtn.addEventListener("click", () => {
-      question.innerHTML = "Hehehe, I knew it!";
-      gif.src = "images/love.gif";
-      yesBtn.style.display = "none";
-      noBtn.style.display = "none";
-    })
-
-    noBtn.addEventListener("click", () => {
-      question.innerHTML = "Ak baar ar soch lo";
-      gif.src = "images/sadlife.gif";
-      yesBtn.innerHTML = "Chalo maan gai";
-      noBtn.innerHTML = "Final no";
-
-      yesBtn.addEventListener("click", () => {
-        question.innerHTML = "Hehehe, I knew it!";
-        gif.src = "images/love.gif";
-        yesBtn.style.display = "none";
-        noBtn.style.display = "none";
-      });
-
-      noBtn.addEventListener("click", () => {
-        question.innerHTML = "Manja nah! kitna bhav khayegi";
-        gif.src = "images/run.gif";
-        yesBtn.innerHTML = "No";
-        noBtn.innerHTML = "Yes";
-
-        noBtn.addEventListener("click", () => {
-          question.innerHTML = "Hehehe, I knew it!";
-          gif.src = "images/love.gif";
-          yesBtn.style.display = "none";
-          noBtn.style.display = "none";
-        })
-        // Hover effect for the "yes" button
-        yesBtn.addEventListener("mouseover", () => {
-          const yesBtnRect = yesBtn.getBoundingClientRect();
-          const screenWidth = window.innerWidth;
-          const screenHeight = window.innerHeight;
-          const margin = 50; // Margin from each side
-        
-          // Calculate maximum available space for the button
-          const maxX = screenWidth - yesBtnRect.width - margin * 2; // Considering margin on both sides
-          const maxY = screenHeight - yesBtnRect.height - margin * 2; // Considering margin on both sides
-        
-          // Generate random position within the available space
-          const randomX = Math.max(margin, Math.floor(Math.random() * maxX)) + margin; // Add margin to X position
-          const randomY = Math.max(margin, Math.floor(Math.random() * maxY)) + margin; // Add margin to Y position
-        
-          yesBtn.style.left = randomX + "px";
-          yesBtn.style.top = randomY + "px";
-        });
-        
-        
-      });
-    });
-  });
+  question.textContent = "Haha! Naaku munde telusu!";
+  gif.src = "images/love.gif";
+  gif.alt = "Daggaraga unna rendu elugubantlu";
+  yesBtn.style.display = "none";
+  noBtn.style.display = "none";
 });
 
+function repelNoButton(event) {
+  const button = noBtn.getBoundingClientRect();
+  const pointerX = event.clientX;
+  const pointerY = event.clientY;
+  const gapX = Math.max(button.left - pointerX, pointerX - button.right, 0);
+  const gapY = Math.max(button.top - pointerY, pointerY - button.bottom, 0);
 
+  if (Math.hypot(gapX, gapY) > 45) return;
 
+  const dx = button.left + button.width / 2 - pointerX;
+  const dy = button.top + button.height / 2 - pointerY;
+  const distance = Math.hypot(dx, dy);
+  const maxLeft = Math.max(0, document.documentElement.clientWidth - button.width);
+  const maxTop = Math.max(0, document.documentElement.clientHeight - button.height);
+  let left = Math.max(0, Math.min(maxLeft, button.left + (distance ? dx / distance : 1) * 105));
+  let top = Math.max(0, Math.min(maxTop, button.top + (distance ? dy / distance : 0) * 105));
 
+  const yes = yesBtn.getBoundingClientRect();
+  const overlapsYes = left < yes.right && left + button.width > yes.left
+    && top < yes.bottom && top + button.height > yes.top;
+  if (overlapsYes || Math.hypot(left - button.left, top - button.top) < 45) {
+    left = pointerX < (maxLeft + button.width) / 2 ? maxLeft : 0;
+    top = pointerY < (maxTop + button.height) / 2 ? maxTop : 0;
+  }
+
+  Object.assign(noBtn.style, {
+    position: "fixed",
+    margin: "0",
+    left: left + "px",
+    top: top + "px",
+  });
+}
+
+document.addEventListener("pointermove", (event) => {
+  if (event.pointerType !== "touch" && noBtn.offsetWidth) repelNoButton(event);
+});
+noBtn.addEventListener("pointerdown", (event) => {
+  event.preventDefault();
+  repelNoButton(event);
+});
+noBtn.addEventListener("click", (event) => event.preventDefault());
+
+window.addEventListener("resize", () => {
+  for (const property of ["position", "margin", "left", "top"]) {
+    noBtn.style.removeProperty(property);
+  }
+});
